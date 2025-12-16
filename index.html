@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Polymarket 市场展示</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .market-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .market-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid #e1e5e9;
+        }
+
+        .market-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .market-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            line-height: 1.4;
+        }
+
+        .market-category {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .market-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .option {
+            flex: 1;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .option.yes {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+        }
+
+        .option.no {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .option:hover {
+            transform: scale(1.05);
+            border-color: #34495e;
+        }
+
+        .option-label {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .option-price {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .market-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid #ecf0f1;
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+
+        .volume {
+            font-weight: 600;
+        }
+
+        .deadline {
+            color: #e67e22;
+            font-weight: 500;
+        }
+
+        .stats-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #7f8c8d;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .market-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Polymarket</h1>
+            <p>预测市场 · 实时数据 · 智能投注</p>
+        </div>
+
+        <div class="market-grid" id="marketGrid">
+            <!-- 市场卡片将通过JavaScript动态生成 -->
+        </div>
+
+        <div class="stats-section">
+            <h2 style="text-align: center; margin-bottom: 25px; color: #2c3e50;">📊 平台统计</h2>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number">$2.8M</div>
+                    <div class="stat-label">总交易量</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">156</div>
+                    <div class="stat-label">活跃市场</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">12.4K</div>
+                    <div class="stat-label">用户数量</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">89%</div>
+                    <div class="stat-label">预测准确率</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 本地API配置
+        const API_BASE = '';  // 相对路径，因为HTML和API在同一服务器
+        let markets = [];
+        let realTimeStats = {
+            totalVolume: "$0",
+            activeMarkets: 0,
+            totalUsers: "0",
+            accuracy: "0%"
+        };
+
+        // 从API获取市场数据
+        async function fetchMarkets() {
+            try {
+                showLoading(true);
+                
+                // 获取活跃市场
+                const response = await fetch('/api/markets');
+                if (response.ok) {
+                    markets = await response.json();
+                    showLoading(false);
+                    renderMarkets();
+                    addClickEvents();
+                } else {
+                    console.error('Failed to fetch markets');
+                    showLoading(false);
+                    loadFallbackData();
+                }
+            } catch (error) {
+                console.error('Error fetching markets:', error);
+                showLoading(false);
+                loadFallbackData();
+            }
+        }
+
+        // 从API获取统计数据
+        async function fetchStats() {
+            try {
+                const response = await fetch('/api/stats');
+                if (response.ok) {
+                    const stats = await response.json();
+                    updateStats(stats);
+                }
+            } catch (error) {
+                console.error('Error fetching stats:', error);
+            }
+        }
+
+        // 更新统计数据显示（从API接收）
+        function updateStatsFromApi(stats) {
+            const statNumbers = document.querySelectorAll('.stat-number');
+            if (statNumbers.length >= 4) {
+                statNumbers[0].textContent = stats.totalVolume || "$2.8M";
+                statNumbers[1].textContent = stats.activeMarkets || "156";
+                statNumbers[2].textContent = stats.totalUsers || "12.4K";
+                statNumbers[3].textContent = stats.accuracy || "89%";
+            }
+        }
+
+        // 备用数据
+        function loadFallbackData() {
+            markets = [
+                {
+                    title: "2024年美国总统大选：民主党候选人是否会获胜？",
+                    category: "政治",
+                    yesPrice: "0.52¢",
+                    noPrice: "0.48¢",
+                    volume: "$1.2M",
+                    deadline: "2024-11-05"
+                },
+                {
+                    title: "比特币价格是否会在2024年底前突破10万美元？",
+                    category: "加密货币",
+                    yesPrice: "0.34¢",
+                    noPrice: "0.66¢",
+                    volume: "$890K",
+                    deadline: "2024-12-31"
+                },
+                {
+                    title: "OpenAI是否会在2024年发布GPT-5？",
+                    category: "科技",
+                    yesPrice: "0.28¢",
+                    noPrice: "0.72¢",
+                    volume: "$456K",
+                    deadline: "2024-12-31"
+                }
+            ];
+            renderMarkets();
+            addClickEvents();
+        }
+
+        // 备用市场数据
+        function getFallbackMarkets() {
+            return [
+                {
+                    title: "2024年美国总统大选：民主党候选人是否会获胜？",
+                    category: "政治",
+                    yesPrice: "0.52¢",
+                    noPrice: "0.48¢",
+                    volume: "$1.2M",
+                    deadline: "2024年11月5日"
+                },
+                {
+                    title: "比特币价格是否会在2024年底前突破10万美元？",
+                    category: "加密货币",
+                    yesPrice: "0.34¢",
+                    noPrice: "0.66¢",
+                    volume: "$890K",
+                    deadline: "2024年12月31日"
+                },
+                {
+                    title: "OpenAI是否会在2024年发布GPT-5？",
+                    category: "科技",
+                    yesPrice: "0.28¢",
+                    noPrice: "0.72¢",
+                    volume: "$456K",
+                    deadline: "2024年12月31日"
+                },
+                {
+                    title: "特斯拉股价是否会在Q4达到300美元？",
+                    category: "股票",
+                    yesPrice: "0.41¢",
+                    noPrice: "0.59¢",
+                    volume: "$623K",
+                    deadline: "2024年12月31日"
+                },
+                {
+                    title: "2024年世界杯：阿根廷是否会卫冕成功？",
+                    category: "体育",
+                    yesPrice: "0.25¢",
+                    noPrice: "0.75¢",
+                    volume: "$334K",
+                    deadline: "2024年12月18日"
+                },
+                {
+                    title: "美联储是否会在12月降息？",
+                    category: "经济",
+                    yesPrice: "0.67¢",
+                    noPrice: "0.33¢",
+                    volume: "$789K",
+                    deadline: "2024年12月18日"
+                }
+            ];
+        }
+
+        // 从标签获取分类
+        function getCategoryFromTags(tags) {
+            if (!tags || !Array.isArray(tags)) return '其他';
+            
+            const categoryMap = {
+                'politics': '政治',
+                'crypto': '加密货币',
+                'technology': '科技',
+                'stocks': '股票',
+                'sports': '体育',
+                'economics': '经济',
+                'election': '政治',
+                'bitcoin': '加密货币',
+                'ai': '科技'
+            };
+            
+            for (const tag of tags) {
+                const category = categoryMap[tag.toLowerCase()];
+                if (category) return category;
+            }
+            
+            return '其他';
+        }
+
+        // 格式化价格
+        function formatPrice(price) {
+            return (price * 100).toFixed(0) + '¢';
+        }
+
+        // 格式化交易量
+        function formatVolume(volume) {
+            if (volume >= 1000000) {
+                return '$' + (volume / 1000000).toFixed(1) + 'M';
+            } else if (volume >= 1000) {
+                return '$' + (volume / 1000).toFixed(0) + 'K';
+            } else {
+                return '$' + volume.toFixed(0);
+            }
+        }
+
+        // 格式化日期
+        function formatDate(dateString) {
+            if (!dateString) return '待定';
+            
+            const date = new Date(dateString);
+            return date.toLocaleDateString('zh-CN', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        }
+
+        // 更新统计数据
+        function updateStats(marketsData) {
+            const totalVolume = marketsData.reduce((sum, market) => sum + (market.volume || 0), 0);
+            
+            realTimeStats = {
+                totalVolume: formatVolume(totalVolume),
+                activeMarkets: marketsData.length,
+                totalUsers: '12.4K', // 这个数据通常需要单独的API
+                accuracy: '89%' // 这个数据通常需要单独的API
+            };
+            
+            updateStatsDisplay();
+        }
+
+        // 更新统计显示
+        function updateStatsDisplay() {
+            const statNumbers = document.querySelectorAll('.stat-number');
+            if (statNumbers.length >= 4) {
+                statNumbers[0].textContent = realTimeStats.totalVolume;
+                statNumbers[1].textContent = realTimeStats.activeMarkets;
+                statNumbers[2].textContent = realTimeStats.totalUsers;
+                statNumbers[3].textContent = realTimeStats.accuracy;
+            }
+        }
+
+        // 显示/隐藏加载状态
+        function showLoading(show) {
+            const marketGrid = document.getElementById('marketGrid');
+            if (show) {
+                marketGrid.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 50px; color: white;">
+                        <div style="font-size: 2rem; margin-bottom: 10px;">⏳</div>
+                        <div>正在加载市场数据...</div>
+                    </div>
+                `;
+            }
+        }
+
+        // 获取分类颜色
+        function getCategoryColor(category) {
+            const colors = {
+                '政治': '#e74c3c',
+                '加密货币': '#f39c12',
+                '科技': '#3498db',
+                '股票': '#2ecc71',
+                '体育': '#9b59b6',
+                '经济': '#34495e',
+                '其他': '#95a5a6'
+            };
+            return colors[category] || '#95a5a6';
+        }
+
+        // 生成市场卡片
+        function generateMarketCard(market) {
+            return `
+                <div class="market-card">
+                    <div class="market-category" style="background: ${getCategoryColor(market.category)}">
+                        ${market.category}
+                    </div>
+                    <div class="market-title">${market.title}</div>
+                    <div class="market-options">
+                        <div class="option yes">
+                            <div class="option-label">是</div>
+                            <div class="option-price">${market.yesPrice}</div>
+                        </div>
+                        <div class="option no">
+                            <div class="option-label">否</div>
+                            <div class="option-price">${market.noPrice}</div>
+                        </div>
+                    </div>
+                    <div class="market-stats">
+                        <span class="volume">交易量: ${market.volume}</span>
+                        <span class="deadline">截止: ${market.deadline}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 渲染所有市场
+        function renderMarkets() {
+            const marketGrid = document.getElementById('marketGrid');
+            marketGrid.innerHTML = markets.map(generateMarketCard).join('');
+        }
+
+        // 添加点击事件
+        function addClickEvents() {
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const isYes = this.classList.contains('yes');
+                    const price = this.querySelector('.option-price').textContent;
+                    alert(`您选择了 "${isYes ? '是' : '否'}" 选项，价格: ${price}`);
+                });
+            });
+        }
+
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', async function() {
+            // 显示加载状态
+            document.getElementById('marketGrid').innerHTML = '<div style="text-align: center; padding: 40px; color: white; font-size: 1.2rem;">📡 正在加载真实市场数据...</div>';
+            
+            // 获取数据
+            await fetchMarkets();
+            await fetchStats();
+            
+            // 添加动画效果
+            setTimeout(() => {
+                const cards = document.querySelectorAll('.market-card');
+                cards.forEach((card, index) => {
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateY(20px)';
+                    setTimeout(() => {
+                        card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                        card.style.opacity = '1';
+                        card.style.transform = 'translateY(0)';
+                    }, index * 100);
+                });
+            }, 100);
+        });
+
+        // 定期刷新数据
+        setInterval(async () => {
+            await fetchMarkets();
+            await fetchStats();
+        }, 30000); // 每30秒刷新一次
+    </script>
+</body>
+</html>

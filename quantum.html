@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>市场纠缠分析 - Quantum</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .stats-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        .api-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .api-stat-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #ecf0f1;
+        }
+
+        .api-stat-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #3498db;
+            margin-bottom: 5px;
+        }
+
+        .api-stat-label {
+            color: #7f8c8d;
+            font-weight: 500;
+        }
+
+        .entanglement-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+
+        .market-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .select-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .select-group label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #2c3e50;
+        }
+
+        .select-group select {
+            padding: 12px;
+            border: 2px solid #ecf0f1;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: white;
+            color: #333;
+        }
+
+        .analyze-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            grid-column: 1 / -1;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .result-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 20px;
+            border-left: 5px solid #667eea;
+        }
+
+        .result-text {
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #2c3e50;
+            white-space: pre-wrap;
+        }
+
+        .loading {;
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+            font-size: 1.2rem;
+        }
+
+        .simulation-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+
+        .simulation-result {
+            background: #e8f4f8;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 5px solid #3498db;
+        }
+
+        .market-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .market-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #ecf0f1;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .market-item:hover {
+            background: #e9ecef;
+        }
+
+        .market-item.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .nav-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .market-selector {
+                grid-template-columns: 1fr;
+            }
+            
+            .api-stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔬 Polymarket 数据展示</h1>
+            <p>显示 Polymarket 市场数据及市场间的纠缠值分析</p>
+        </div>
+
+        <!-- 纠缠值结果展示区域 -->
+        <div class="stats-section">
+            <h2 class="section-title">🔗 最高纠缠值市场对</h2>
+            <div class="result-card">
+                <pre class="result-text" id="entanglementResult">⏳ 正在计算市场间的纠缠值...</pre>
+            </div>
+        </div>
+
+        <!-- 时序价格数据图表 -->
+        <div class="stats-section">
+            <h2 class="section-title">📈 最高纠缠值市场对时序价格</h2>
+            <div class="result-card">
+                <div class="chart-container" style="position: relative; height: 400px; width: 100%;">
+                    <canvas id="priceChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Polymarket 原始数据展示区域 -->
+        <div class="stats-section">
+            <h2 class="section-title">📊 Polymarket 原始数据</h2>
+            <div class="result-card">
+                <pre class="result-text" id="polymarketData">加载中...</pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 本地API配置
+        const API_BASE = '';
+
+        // 获取并显示 Polymarket 原始数据
+        async function loadPolymarketData() {
+            try {
+                const preElement = document.getElementById('polymarketData');
+                preElement.textContent = '⏳ 正在从 Polymarket API 获取数据...';
+                
+                const response = await fetch('/api/quantum/stats');
+                if (response.ok) {
+                    const data = await response.json();
+                    preElement.textContent = JSON.stringify(data, null, 2);
+                } else {
+                    preElement.textContent = `❌ API 请求失败: ${response.status} ${response.statusText}`;
+                }
+            } catch (error) {
+                const preElement = document.getElementById('polymarketData');
+                preElement.textContent = `❌ 获取数据时出错: ${error.message}`;
+            }
+        }
+
+        // 获取并显示最高纠缠值市场对
+        async function loadEntanglementData() {
+            try {
+                const preElement = document.getElementById('entanglementResult');
+                preElement.textContent = '🔄 正在计算市场间的纠缠值...';
+                
+                const response = await fetch('/api/quantum/closest-entanglement');
+                if (response.ok) {
+                    const result = await response.json();
+                    
+                    if (result.error) {
+                        preElement.textContent = `❌ ${result.error}`;
+                    } else {
+                        // 格式化显示纠缠值结果
+                        let formattedResult = `🏆 最高纠缠值市场对\n`;
+                        formattedResult += `\n📈 纠缠度评分: ${result.entanglement_score}%\n`;
+                        formattedResult += `\n📊 市场1: ${result.market1.title}\n`;
+                        formattedResult += `📊 市场2: ${result.market2.title}\n`;
+                        formattedResult += `\n🔬 详细分析:\n${result.analysis_result}`;
+                        
+                        preElement.textContent = formattedResult;
+                        
+                        // 绘制价格历史图表
+                        drawPriceChart(result.market1, result.market2);
+                    }
+                } else {
+                    preElement.textContent = `❌ API 请求失败: ${response.status} ${response.statusText}`;
+                }
+            } catch (error) {
+                const preElement = document.getElementById('entanglementResult');
+                preElement.textContent = `❌ 计算纠缠值时出错: ${error.message}`;
+            }
+        }
+        
+        // 绘制价格历史图表
+        async function drawPriceChart(market1, market2) {
+            try {
+                // 获取两个市场的价格历史数据
+                const [data1, data2] = await Promise.all([
+                    fetchPriceHistory(market1.token_id),
+                    fetchPriceHistory(market2.token_id)
+                ]);
+                
+                // 如果两个市场都有数据，则绘制图表
+                if (data1.length > 0 && data2.length > 0) {
+                    // 准备Chart.js所需的数据格式
+                    const labels = data1.map(item => new Date(item.date).toLocaleString());
+                    const prices1 = data1.map(item => item.price);
+                    const prices2 = data2.map(item => item.price);
+                    
+                    // 获取图表上下文
+                    const ctx = document.getElementById('priceChart').getContext('2d');
+                    
+                    // 创建或更新图表
+                    if (window.priceChart && typeof window.priceChart.destroy === 'function') {
+                        window.priceChart.destroy();
+                    }
+                    
+                    // 截断市场标题，避免图表标题过长
+                    const shortTitle1 = market1.title.length > 30 ? market1.title.substring(0, 30) + '...' : market1.title;
+                    const shortTitle2 = market2.title.length > 30 ? market2.title.substring(0, 30) + '...' : market2.title;
+                    
+                    // 创建新图表
+                    window.priceChart = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: labels,
+                            datasets: [
+                                {
+                                    label: shortTitle1,
+                                    data: prices1,
+                                    borderColor: '#667eea',
+                                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                                    tension: 0.3,
+                                    fill: true
+                                },
+                                {
+                                    label: shortTitle2,
+                                    data: prices2,
+                                    borderColor: '#764ba2',
+                                    backgroundColor: 'rgba(118, 75, 162, 0.1)',
+                                    tension: 0.3,
+                                    fill: true
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                title: {
+                                    display: true,
+                                    text: '两个市场的价格历史趋势对比'
+                                },
+                                legend: {
+                                    position: 'top'
+                                },
+                                tooltip: {
+                                    mode: 'index',
+                                    intersect: false
+                                }
+                            },
+                            scales: {
+                                x: {
+                                    title: {
+                                        display: true,
+                                        text: '时间'
+                                    },
+                                    ticks: {
+                                        maxRotation: 45,
+                                        minRotation: 45
+                                    }
+                                },
+                                y: {
+                                    title: {
+                                        display: true,
+                                        text: '价格'
+                                    },
+                                    min: 0,
+                                    max: 1
+                                }
+                            }
+                        }
+                    });
+                } else {
+                    console.log('无法获取足够的价格历史数据来绘制图表');
+                }
+            } catch (error) {
+                console.error('绘制价格图表时出错:', error);
+            }
+        }
+        
+        // 获取单个市场的价格历史数据
+        async function fetchPriceHistory(token_id) {
+            try {
+                if (!token_id) return [];
+                
+                const response = await fetch(`/api/quantum/price-history/${token_id}`);
+                if (response.ok) {
+                    return await response.json();
+                }
+                return [];
+            } catch (error) {
+                console.error('获取价格历史数据时出错:', error);
+                return [];
+            }
+        }
+
+        // 在页面初始化时调用
+        document.addEventListener('DOMContentLoaded', async function() {
+            // 并行加载数据
+            await Promise.all([
+                loadPolymarketData(),
+                loadEntanglementData()
+            ]);
+        });
+    </script>
+</body>
+</html>
